@@ -38,5 +38,6 @@ This directory contains the specific files that were modified or created to port
 
 ## 🚀 How to Apply
 1.  Copy this directory structure over your `f-stack-dev` root.
-2.  Set your environment variables (as detailed in the main `HANDOVER_DOCUMENT.md`).
+2.  Set your environment variables (e.g., `FF_PATH` or `RTE_SDK` if required by your specific build setup).
+
 3.  Run `make` in `lib/`.
