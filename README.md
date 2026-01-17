@@ -75,7 +75,7 @@ Follow this deployment roadmap to replicate the environment (as described in **C
 3.  Build `libfstack` using your RISC-V toolchain.
 
 ### Phase 3: Runtime
-1.  **Boot the FPGA**: Ensure you use the bitstream that exposes the BARs compatible with `vfio-platform`.
+1.  **Boot the FPGA**: Follow the instructions in [`RISCV_FLASHING.md`](./RISCV_FLASHING.md) to program the bitstream and connect to the console.
 2.  **Deploy Configs**:
     *   Place `f-stack.conf` in the same directory as your binary.
     *   Ensure `nginx.conf` is in the Nginx `conf/` directory.
