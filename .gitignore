@@ -1,0 +1,23 @@
+# System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build Artifacts
+build/
+*.o
+*.a
+*.so
+*.ko
+*.mod.c
+*.mod.o
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# F-Stack/DPDK Generated
+dpdk/
+*.pcap

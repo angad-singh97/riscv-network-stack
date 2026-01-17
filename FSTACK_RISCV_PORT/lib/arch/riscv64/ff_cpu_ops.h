@@ -121,7 +121,7 @@ static inline uint64_t ff_rdtime(void)
  * - Allwinner D1 (Nezha): 1.0 GHz
  * - QEMU RISC-V: 1.0 GHz (default)
  * 
- * TODO: Replace this with actual runtime calibration or device-tree reading!
+ * NOTE: Ideally replaced with runtime calibration or device-tree reading in future revisions.
  */
 /**
  * ff_cycle_hz - Configurable cycle counter frequency

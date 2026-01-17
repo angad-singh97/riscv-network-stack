@@ -21,8 +21,8 @@ This is a DPDK Poll Mode Driver (PMD) for the COMPAS custom RISC-V NIC based on 
 - ✅ DMA error detection and reporting
 - ✅ Statistics collection
 - ✅ Debug descriptor dump (compile-time option)
-- ⚠️ Single-segment packets only (multi-segment TODO)
-- ⚠️ Polling mode only (interrupt support TODO)
+- ⚠️ Single-segment packets only (multi-segment support planned)
+- ⚠️ Polling mode only (interrupt support planned)
 
 ## Building
 
@@ -56,7 +56,7 @@ No binding needed. The PMD will use `/dev/mem` to map MMIO regions.
 - Root privileges
 - Kernel with CONFIG_DEVMEM enabled
 
-### Option 2: vfio-platform (Production - TODO)
+### Option 2: vfio-platform (Production - Planned)
 
 ```bash
 # Unbind from kernel driver
@@ -316,7 +316,7 @@ BSD-3-Clause (same as DPDK)
 ## Authors
 
 - Kernel Driver: Yuchen Tang, Mohit Verma
-- DPDK PMD Port: [Your Name]
+- DPDK PMD Port: COMPAS Lab
 
 ## Support
 
