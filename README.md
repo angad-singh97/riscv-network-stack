@@ -57,5 +57,7 @@ To use this codebase:
         ```bash
         meson setup build --cross-file riscv_cross.txt -Ddrivers=net/compas
         ```
+    *   **Configuration**: Edit `f-stack.conf` to match your network environment (IP address, gateway, etc.) and copy it to the directory where you run your F-Stack application.
     *   **F-Stack**: Follow the standard F-Stack build procedures using your RISC-V toolchain.
+
 
