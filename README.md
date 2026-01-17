@@ -52,4 +52,10 @@ To use this codebase:
 
 1.  **Integrate the PMD**: Copy `COMPAS_PMD/drivers/net/compas` into your DPDK source tree at `drivers/net/` and rebuild DPDK.
 2.  **Apply the Port**: Overlay the contents of `FSTACK_RISCV_PORT/` onto your `f-stack` root directory to apply the RISC-V patches.
-3.  **Build**: Follow the standard F-Stack build procedures using your RISC-V toolchain.
+3.  **Build**: 
+    *   **DPDK**: Use the provided cross-compilation file when configuring the build with meson:
+        ```bash
+        meson setup build --cross-file riscv_cross.txt -Ddrivers=net/compas
+        ```
+    *   **F-Stack**: Follow the standard F-Stack build procedures using your RISC-V toolchain.
+
