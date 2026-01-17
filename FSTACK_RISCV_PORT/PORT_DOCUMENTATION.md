@@ -19,6 +19,9 @@ This directory contains the specific files that were modified or created to port
 *   **`adapter/micro_thread/arch_ctx.S`**: 
     *   **Change**: Created/Modified for RISC-V assembly.
     *   **Purpose**: Implements low-level context switching logic (saving/restoring `s0`-`s11`, `ra`, `sp`, and FPU registers) required by F-Stack's micro-threading model.
+    *   **`lib/ff_dpdk_if.c`**:
+    *   **Change**: Patched initialization logic.
+    *   **Purpose**: Fixes "Single-Process Validation Failure" (Report Ch 6.2) by handling uninitialized `nb_procs`/`proc_id` and creating fallback `proc_lcore` allocation.
 
 ### 3. FreeBSD Header Fixes
 *   **`freebsd/sys/proc.h`**: 
