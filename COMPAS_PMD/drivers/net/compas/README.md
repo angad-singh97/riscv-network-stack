@@ -1,8 +1,8 @@
-# COMPAS Network PMD for DPDK
+# Custom RISC-V NIC PMD for DPDK
 
 ## Overview
 
-This is a DPDK Poll Mode Driver (PMD) for the COMPAS custom RISC-V NIC based on Xilinx AXI DMA in Scatter-Gather mode. The driver is ported from the Linux kernel driver and provides high-performance userspace packet processing.
+This is a DPDK Poll Mode Driver (PMD) for a custom RISC-V NIC based on Xilinx AXI DMA in Scatter-Gather mode. The driver is ported from the Linux kernel driver and provides high-performance userspace packet processing.
 
 ## Hardware Architecture
 
@@ -59,8 +59,8 @@ No binding needed. The PMD will use `/dev/mem` to map MMIO regions.
 ### Option 2: vfio-platform (Production - Planned)
 
 ```bash
-# Unbind from kernel driver
-echo "compas,nic-xilinx-1.01.a" > /sys/bus/platform/drivers/nic_platform_driver/unbind
+# Unbind from kernel driver (use your device compatible string)
+echo "<compatible_string>" > /sys/bus/platform/drivers/<platform_driver>/unbind
 
 # Bind to vfio-platform
 echo "vfio-platform" > /sys/bus/platform/devices/<device>/driver_override
@@ -77,7 +77,7 @@ ls -l /sys/bus/platform/devices/<device>/iommu_group
 ### Basic testpmd Example
 
 ```bash
-# Start testpmd with COMPAS PMD
+# Start testpmd with the custom PMD
 sudo ./build/app/dpdk-testpmd \
     --vdev=net_compas0,mmio_addr=0x40010000,mmio_size=0x10000 \
     -- -i
@@ -131,7 +131,7 @@ char *argv[] = {
 rte_eal_init(argc, argv);
 
 // Get port ID
-uint16_t port_id = 0;  // First COMPAS device
+uint16_t port_id = 0;  // First device
 
 // Configure port
 struct rte_eth_conf port_conf = {0};
@@ -264,7 +264,7 @@ TX-packets: 0
 
 Enable debug output:
 ```bash
-# Recompile with debug
+# Recompile with debug (define COMPAS_DEBUG if your build supports it)
 meson configure build -Dc_args="-DCOMPAS_DEBUG"
 ninja -C build
 
@@ -315,8 +315,7 @@ BSD-3-Clause (same as DPDK)
 
 ## Authors
 
-- Kernel Driver: Yuchen Tang, Mohit Verma
-- DPDK PMD Port: COMPAS Lab
+Kernel driver and DPDK PMD port: see repository history and project report.
 
 ## Support
 

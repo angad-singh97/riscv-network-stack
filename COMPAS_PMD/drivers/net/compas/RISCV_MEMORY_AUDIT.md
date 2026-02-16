@@ -6,7 +6,7 @@
 **Auditor:** Kernel Engineer (RISC-V Memory Model Specialist)  
 **Status:** ✅ ALL CRITICAL BUGS FIXED
 
-This document details the memory ordering issues found in the COMPAS DPDK PMD and the fixes applied for RISC-V compatibility.
+This document details the memory ordering issues found in this DPDK PMD and the fixes applied for RISC-V compatibility.
 
 ---
 

@@ -1,88 +1,105 @@
-# User Space Networking on RISC-V: F-Stack & Custom PMD
+<p align="center">
+  <img src="https://img.shields.io/badge/RISC--V-User--Space%20Networking-0052CC?style=for-the-badge&logo=risc-v&logoColor=white" alt="RISC-V" />
+  <img src="https://img.shields.io/badge/DPDK-Poll%20Mode%20Driver-FF6C37?style=for-the-badge&logo=c&logoColor=white" alt="DPDK" />
+  <img src="https://img.shields.io/badge/F--Stack-Kernel%20Bypass-2496ED?style=for-the-badge" alt="F-Stack" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
+</p>
 
-> **Project Status**: Handover Ready  
-> **Target Architecture**: RISC-V (COMPAS Lab FPGA)  
-> **Report Reference**: [Final Report - User Space Networking.pdf](./Final%20Report%20-%20User%20Space%20Networking.pdf)
-
-This repository contains the software artifacts developed to implement a **User-Space Kernel Bypass** network stack on the COMPAS Lab RISC-V FPGA platform. It serves as the technical companion to the _"Final Report - User Space Networking"_, containing the source code for the custom drivers, architecture ports, and configuration tuning described in Chapters 5, 6, and 7.
-
----
-
-## 📂 Repository to Report Mapping
-
-This codebase aligns directly with the architectural methodology detailed in the report. Use this table to navigate the files based on the report chapters:
-
-| Component | Directory / File | Description | Report Ref |
-| :--- | :--- | :--- | :--- |
-| **Custom Driver** | [`COMPAS_PMD/`](./COMPAS_PMD) | The Poll Mode Driver (PMD) for the proprietary COMPAS NIC. | **Chapter 7.2** |
-| **F-Stack Port** | [`FSTACK_RISCV_PORT/`](./FSTACK_RISCV_PORT) | Patches to port `libfstack` and FreeBSD 11.0 to RISC-V. | **Chapter 6.2** |
-| **Build System** | [`riscv_cross.txt`](./riscv_cross.txt) | Meson cross-compilation profile for `riscv64-linux-gnu`. | **Chapter 7.3** |
-| **Runtime Config** | [`f-stack.conf`](./f-stack.conf) | Tuned configuration (lcore mask `0x4000`, correct PCI whitelist). | **Chapter 6.4** |
-| **App Config** | [`nginx.conf`](./nginx.conf) | Nginx configuration tuned for single-process F-Stack execution. | **Chapter 5.4** |
+<h1 align="center">RISC-V User-Space Network Stack</h1>
+<p align="center">
+  <strong>Custom DPDK PMD · F-Stack port · FPGA NIC</strong>
+</p>
 
 ---
 
-## 🔧 Technical Components
+## What I Built
 
-### 1. The Custom Poll Mode Driver (`COMPAS_PMD`)
-**Context (Report Ch 7.2)**: The COMPAS NIC lacks a native DPDK driver. We implemented a custom PMD to map the hardware's MMIO registers directly into user space using `vfio-platform`.
+A **kernel-bypass network stack** for RISC-V: a custom DPDK Poll Mode Driver for an FPGA NIC, patches to run F-Stack (FreeBSD networking) on RISC-V, and the tooling to cross-compile and deploy it. The driver maps MMIO directly into user space, implements burst RX/TX with descriptor rings and doorbell semantics, and fixes a RISC-V weak-memory-ordering bug with explicit `fence` instructions so the NIC sees updated descriptors correctly.
 
-*   **Key Logic**:
-    *   **Burst Functions**: `eth_rx_burst` and `eth_tx_burst` replace kernel interrupt handlers with a tight polling loop (Ch 7.2.2).
-    *   **Memory Ordering**: Injected `fence ow,ow` assembly instructions to solve the RISC-V "Weak Memory Ordering" bug where the NIC read stale descriptors (Ch 7.2.3).
-    *   **Doorbell**: Implements the logic to trigger the FPGA DMA engine.
-
-### 2. F-Stack RISC-V Port (`FSTACK_RISCV_PORT`)
-**Context (Report Ch 6.2)**: F-Stack assumes x86 architecture and a multi-process environment. We ported it to RISC-V and patched it for single-process debugging.
-
-*   **Key Patches**:
-    *   **`arch_ctx.S`**: Custom assembly for low-level context switching (saving `ra`, `sp`, `s0-s11`) required by F-Stack's micro-threading on RISC-V.
-    *   **Initialization Fixes**: Patched `ff_dpdk_if.c` to handle uninitialized `proc_id` and `nb_procs` variables that caused crashes in single-process mode (The "Single-Process Validation Failure" - Ch 6.2.1).
-    *   **FreeBSD Headers**: Helper script [`setup_freebsd_riscv.sh`](./FSTACK_RISCV_PORT/setup_freebsd_riscv.sh) to fetch the necessary "glue" headers from the FreeBSD source tree.
-
-### 3. Tuning & Configuration
-**Context (Report Ch 5 & 6)**: Running a user-space stack requires precise system tuning.
-*   **`f-stack.conf`**: Pre-configured with the specific bitmask (`lcore_mask=0x4000`) and PCI address (`0000:81:00.0`) required for the `murphys` FPGA environment.
-*   **`nginx.conf`**: Includes the `fstack_conf` directive and process affinity settings validated during the "Phase I: x86 Baseline" testing.
+| Layer | What I Did |
+|-------|------------|
+| **PMD** | Ported kernel NIC driver → DPDK burst API; added `fence ow,ow` / `fence i,r` where needed |
+| **F-Stack** | RISC-V context-switch asm (`arch_ctx.S`), single-process init fixes, FreeBSD header glue |
+| **Build** | Meson cross-file for `riscv64-linux-gnu`; tuned `f-stack.conf` and `nginx.conf` |
 
 ---
 
-## 🚀 Getting Started (Handover Guide)
+## Tech Stack
 
-Follow this deployment roadmap to replicate the environment (as described in **Chapter 7.3**).
+```
+C · DPDK · F-Stack · FreeBSD · RISC-V · Meson · vfio-platform · MMIO · AXI DMA
+```
 
-### Phase 1: Integrate the Driver
-1.  Copy the driver source into your DPDK tree:
-    ```bash
-    cp -r COMPAS_PMD/drivers/net/compas /path/to/dpdk/drivers/net/
-    ```
-2.  Rebuild DPDK using the provided cross-file:
-    ```bash
-    meson setup build --cross-file riscv_cross.txt -Ddrivers=net/compas
-    ninja -C build
-    ```
+---
 
-### Phase 2: Patch F-Stack
-1.  Overlay the port files onto your F-Stack source:
-    ```bash
-    cp -r FSTACK_RISCV_PORT/* /path/to/f-stack/
-    ```
-2.  Use the helper script to fetch missing FreeBSD RISC-V headers:
-    ```bash
-    cd /path/to/f-stack/lib
-    ./setup_freebsd_riscv.sh
-    ```
-3.  Build `libfstack` using your RISC-V toolchain.
+## Architecture
 
-### Phase 3: Runtime
-1.  **Boot the FPGA**: Follow the instructions in [`RISCV_FLASHING.md`](./RISCV_FLASHING.md) to program the bitstream and connect to the console.
-2.  **Deploy Configs**:
-    *   Place `f-stack.conf` in the same directory as your binary.
-    *   Ensure `nginx.conf` is in the Nginx `conf/` directory.
-3.  **Run**:
-    ```bash
-    # Example for starting Nginx with F-Stack support
-    ./nginx -c nginx.conf
-    ```
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                     RISC-V FPGA Host                                      │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│   Nginx / App                                                             │
+│        │                                                                  │
+│        ▼                                                                  │
+│   F-Stack (libfstack)  ◄──  RISC-V port: arch_ctx.S, ff_dpdk_if patches   │
+│        │                                                                  │
+│        ▼                                                                  │
+│   DPDK EAL  ◄──  Custom PMD: eth_rx_burst, eth_tx_burst, doorbell, fence  │
+│        │                                                                  │
+│        ▼                                                                  │
+│   FPGA NIC (MMIO · AXI DMA Scatter-Gather)                               │
+│                                                                           │
+└──────────────────────────────────────────────────────────────────────────┘
+```
 
-> **Note on "Ghost Library" Errors (Ch 6.3)**: When building on a shared machine, ensure `FF_PATH` is exported to point to your local patched F-Stack directory to avoid linking against stale system libraries.
+### Highlights
+
+| Component | Description |
+|-----------|-------------|
+| **Custom PMD** | Burst RX/TX, 1024-entry descriptor rings, tail-pointer doorbell, DMA error handling |
+| **RISC-V memory fix** | `fence ow,ow` / `fence i,r` so NIC observes correct descriptor state (weak ordering) |
+| **F-Stack port** | Context-switch asm for micro-threading; single-process mode fixes |
+| **Cross-build** | `riscv64-linux-gnu` toolchain via Meson cross-file |
+
+---
+
+## Project Structure
+
+| Path | Role |
+|------|------|
+| `COMPAS_PMD/` | Custom DPDK PMD source |
+| `FSTACK_RISCV_PORT/` | F-Stack + FreeBSD RISC-V patches |
+| `riscv_cross.txt` | Meson cross-compilation profile |
+| `f-stack.conf` | Runtime config (lcore mask, PCI whitelist) |
+| `nginx.conf` | Nginx + F-Stack affinity config |
+| `RISCV_FLASHING.md` | FPGA flashing & serial console (env-specific) |
+
+---
+
+## Quick Start
+
+**1. Integrate the driver**
+```bash
+cp -r COMPAS_PMD/drivers/net/compas /path/to/dpdk/drivers/net/
+meson setup build --cross-file riscv_cross.txt -Ddrivers=net/compas
+ninja -C build
+```
+
+**2. Patch F-Stack**
+```bash
+cp -r FSTACK_RISCV_PORT/* /path/to/f-stack/
+cd /path/to/f-stack/lib && ./setup_freebsd_riscv.sh
+# Build libfstack with riscv64-linux-gnu toolchain
+```
+
+**3. Run**
+- Program FPGA, connect to RISC-V console (see `RISCV_FLASHING.md`)
+- Deploy `f-stack.conf` and `nginx.conf`
+- `./nginx -c nginx.conf`
+
+---
+
+## License
+
+MIT — see [LICENSE](./LICENSE).

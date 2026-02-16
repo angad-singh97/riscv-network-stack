@@ -1,6 +1,6 @@
-# COMPAS NIC DPDK PMD - Handover Package
+# Custom NIC DPDK PMD - Handover Package
 
-This directory contains the custom Poll Mode Driver (PMD) developed for the COMPAS NIC on RISC-V. This driver enables DPDK (and thus F-Stack) to allow high-performance packet processing on the FPGA hardware.
+This directory contains the custom Poll Mode Driver (PMD) developed for the target RISC-V NIC. This driver enables DPDK (and thus F-Stack) to allow high-performance packet processing on the FPGA hardware.
 
 ## 📂 Code Location
 **Path**: `drivers/net/compas/`

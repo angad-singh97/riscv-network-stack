@@ -1,4 +1,4 @@
-# COMPAS PMD - Changes and Fixes
+# PMD Changelog - Changes and Fixes
 
 ## Fixed Issues (All Critical and Minor Issues Resolved)
 
